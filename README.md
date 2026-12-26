@@ -1,5 +1,9 @@
 # claude-code-playground
 
+> **About this fork:** This public fork contains fixes for two reported Playground issues: [dismiss the Replay Theater hint](https://github.com/anthropics/claude-code-playground/issues/14) and [parse quoted Blast Radius paths](https://github.com/anthropics/claude-code-playground/issues/16). The fixes are in this fork and have not been merged upstream.
+>
+> Run their unit tests with `node --test claude-code/mods/{blast-radius,replay-theater}/tests/*.test.mjs`. Claude Code integration has not been tested end to end.
+
 A playground of Claude Code setups, skills and demos from Anthropic DevRel. Maintained by the Anthropic DevRel team; not accepting external contributions.
 
 > **Please read before using anything here**
