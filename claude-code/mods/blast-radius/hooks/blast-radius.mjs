@@ -137,7 +137,7 @@ function joinDir(dir, arg) {
 }
 
 /** The first risky segment of a shell command, or null. */
-function classify(command) {
+export function classify(command) {
   let dir = null; // where a `cd` earlier on the line moved to; null means the session folder
   const scopes = []; // dir to restore when a ( subshell ) closes
   const pushed = []; // pushd stack, for popd
@@ -280,14 +280,32 @@ async function resolveDir($, sessionCwd, dir) {
   return run.exitCode === 0 && out !== "" ? out : null;
 }
 
-/** Splits one segment into words, honouring quotes. Good enough to read flags and paths. */
-function tokenize(text) {
+/** Split a segment into words, preserving quoted and escaped spaces. */
+export function tokenize(text) {
   const words = [];
-  const re = /"((?:[^"\\]|\\.)*)"|'([^']*)'|(\S+)/g;
-  let m;
-  while ((m = re.exec(text)) !== null) {
-    words.push(m[1] ?? m[2] ?? m[3]);
+  let word = null;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (/\s/.test(c)) {
+      if (word !== null) { words.push(word); word = null; }
+    } else if (c === "'") {
+      const end = text.indexOf("'", i + 1);
+      const stop = end === -1 ? text.length : end;
+      word = (word ?? "") + text.slice(i + 1, stop);
+      i = stop;
+    } else if (c === '"') {
+      word = word ?? "";
+      for (i++; i < text.length && text[i] !== '"'; i++) {
+        if (text[i] === "\\" && i + 1 < text.length && '"\\$`'.includes(text[i + 1])) i++;
+        word += text[i];
+      }
+    } else if (c === "\\" && i + 1 < text.length) {
+      word = (word ?? "") + text[++i];
+    } else {
+      word = (word ?? "") + c;
+    }
   }
+  if (word !== null) words.push(word);
   return words;
 }
 
