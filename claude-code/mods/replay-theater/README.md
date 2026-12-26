@@ -7,10 +7,12 @@ A Claude Code mod that lets you step through the file edits Claude made in the l
 While a turn runs, Replay Theater records each file edit Claude makes (the Edit, Write and MultiEdit tool calls): the file, and the text before and after. When the turn ends, a hint appears above the prompt:
 
 ```text
-▶ Replay: 5 edits (press r)  [ Replay ]
+▶ Replay: 5 edits (press r)  [ Replay ] [ Dismiss ]
 ```
 
 Open it, and a pane shows one edit at a time: the file, the tool, a count of added and removed lines, and a short diff in red and green. A strip of numbered cells shows every step, with the current one highlighted, and the header reads "step 2 of 5". Prev, Next and Close buttons move through the steps.
+
+Use **Dismiss** (or `d` while the band is focused) to hide the hint until the next turn with edits. `/replay` can still open the last replay.
 
 Replay Theater only watches. It never blocks, changes or delays an edit.
 

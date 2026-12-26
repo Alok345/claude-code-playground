@@ -13,7 +13,7 @@ const EDIT_TOOLS = new Set(["Edit", "Write", "MultiEdit"]);
 
 // Module state. `pending` fills during a turn; `replay` is the last finished
 // turn's steps, the ones the pane shows.
-const state = { pending: [], replay: [], index: 0, isOpen: false, inBand: false, turns: 0 };
+const state = { pending: [], replay: [], index: 0, isOpen: false, inBand: false, dismissed: false, turns: 0 };
 
 function relPath(cwd, path) {
   if (!path) return "(unknown file)";
@@ -215,6 +215,7 @@ export function register(on, options) {
     state.replay = state.pending;
     state.pending = [];
     state.index = 0;
+    state.dismissed = false;
     state.turns++;
     $.ui.invalidate("ui.render");
     return r;
@@ -223,13 +224,17 @@ export function register(on, options) {
   // The band above the prompt: the hint and a button that opens the pane.
   on("ui.render", { component: "AbovePrompt" }, ($, e, next) => {
     if (state.isOpen && state.inBand) return replayView($, e, true);
-    if (!state.replay.length || state.isOpen) return next(e);
+    if (!state.replay.length || state.isOpen || state.dismissed) return next(e);
     const { Box, Text, Button } = $.ui.resolve(e);
     return Box({
       flexDirection: "row", gap: 2, paddingX: 1,
       children: [
         Text({ color: "magenta", bold: true, children: hintText() }),
         Button({ key: "open-replay", label: "Replay", hotkey: "r", onPress: () => openReplay($) }),
+        Button({ key: "dismiss-replay", label: "Dismiss", hotkey: "d", onPress: () => {
+          state.dismissed = true;
+          $.ui.invalidate("ui.render");
+        } }),
       ],
     });
   });
